@@ -37,32 +37,48 @@ class QtVisualizer(QMainWindow):
         main_layout = QHBoxLayout(central_widget)
         
         # Splitter for adjustable sizing between controls and plots
-        splitter = QSplitter(Qt.Horizontal)
-        main_layout.addWidget(splitter)
+        main_splitter = QSplitter(Qt.Horizontal)
+        main_layout.addWidget(main_splitter)
 
-        # Left: Controls
+        # --- Left Panel (Controls + Conflict Plot) ---
+        left_splitter = QSplitter(Qt.Vertical)
+        left_splitter.setMinimumWidth(280)
+        left_splitter.setMaximumWidth(400) # Allow slightly more width for the plot
+        
+        # 1. Controls (Top Left)
         control_scroll = QScrollArea()
         control_scroll.setWidgetResizable(True)
         control_container = QWidget()
         self.control_layout = QVBoxLayout(control_container)
         self.control_layout.setAlignment(Qt.AlignTop)
         control_scroll.setWidget(control_container)
-        control_scroll.setMinimumWidth(250)
-        control_scroll.setMaximumWidth(350)
         
-        splitter.addWidget(control_scroll)
+        left_splitter.addWidget(control_scroll)
+        
+        # 2. Conflict Plot (Bottom Left)
+        self.glw_conflict = pg.GraphicsLayoutWidget()
+        self.glw_conflict.setBackground('w')
+        left_splitter.addWidget(self.glw_conflict)
+        
+        # Set stretch factors to prioritize Controls
+        # Index 0 is Controls, Index 1 is Conflict Plot
+        left_splitter.setStretchFactor(0, 0) # 0 means "don't stretch if possible", but here it's more about ratio
+        left_splitter.setStretchFactor(1, 1) # Let plot take remaining space
+        
+        # Ideally, we want controls to have a fixed or minimum height that covers all content
+        # But QScrollArea is flexible. Let's set a larger initial size for the top part.
+        left_splitter.setSizes([600, 300]) # Give more pixels to the top part initially
 
-        # Right: Plots
-        plot_container = QWidget()
-        plot_layout = QHBoxLayout(plot_container)
         
-        # PyQtGraph GraphicsLayoutWidget
-        self.glw = pg.GraphicsLayoutWidget()
-        self.glw.setBackground('w') # White background to match matplotlib
-        plot_layout.addWidget(self.glw)
+        # Add left panel to main splitter
+        main_splitter.addWidget(left_splitter)
+
+        # --- Right Panel (Bank Map) ---
+        self.glw_map = pg.GraphicsLayoutWidget()
+        self.glw_map.setBackground('w') # White background
         
-        splitter.addWidget(plot_container)
-        splitter.setStretchFactor(1, 4) # Give more space to plots
+        main_splitter.addWidget(self.glw_map)
+        main_splitter.setStretchFactor(1, 1) # Right side takes remaining space
 
         # Initialize Inputs
         self.inputs = {}
@@ -143,16 +159,16 @@ class QtVisualizer(QMainWindow):
         self.inputs[key] = inp
 
     def setup_plots(self):
-        # View 1: Matrix Bank Map
-        self.plot_map = self.glw.addPlot(title="Matrix Bank Mapping")
+        # View 1: Matrix Bank Map (Right Panel)
+        self.plot_map = self.glw_map.addPlot(title="Matrix Bank Mapping")
         self.plot_map.setAspectLocked(True)
         self.plot_map.invertY(True) # Match matrix coordinates (0,0 at top-left)
         
         self.img_map = pg.ImageItem()
         self.plot_map.addItem(self.img_map)
         
-        # View 2: Conflict Heatmap
-        self.plot_conflict = self.glw.addPlot(title="Conflict Intensity")
+        # View 2: Conflict Heatmap (Bottom Left Panel)
+        self.plot_conflict = self.glw_conflict.addPlot(title="Conflict Intensity")
         self.plot_conflict.setAspectLocked(True)
         self.plot_conflict.invertY(True)
         
@@ -236,7 +252,7 @@ class QtVisualizer(QMainWindow):
             self.img_map.setLookupTable(lut)
             
             # Annotations (Bank ID)
-            if mapper.rows * mapper.cols <= 1600: # 40x40 max
+            if mapper.rows * mapper.cols <= 10000: # Increased limit for better visibility
                 for r in range(mapper.rows):
                     for c in range(mapper.cols):
                         val = bank_map[r, c]
@@ -285,7 +301,7 @@ class QtVisualizer(QMainWindow):
 
             # Annotations
             rows_c, cols_c = conflict_map.shape
-            if rows_c <= 20 and cols_c <= 20:
+            if rows_c * cols_c <= 2500:
                 for r in range(rows_c):
                     for c in range(cols_c):
                         val = conflict_map[r, c]
