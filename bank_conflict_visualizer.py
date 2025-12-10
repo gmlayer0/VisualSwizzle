@@ -109,8 +109,8 @@ class MatplotlibVisualizer:
     def __init__(self):
         # Default Parameters
         self.params = {
-            'rows': 128,
-            'cols': 128,
+            'rows': 32,
+            'cols': 32,
             'stride': 128,
             'c_rows': 8,
             'c_cols': 4,
@@ -120,8 +120,9 @@ class MatplotlibVisualizer:
         }
         
         # Setup Figure and Layout
-        self.fig = plt.figure(figsize=(16, 10))
+        self.fig = plt.figure(figsize=(16, 9), dpi=90)
         self.fig.canvas.manager.set_window_title('Matrix Bank Conflict Visualizer')
+        # self.fig.canvas.manager.full_screen_toggle()
         
         gs = self.fig.add_gridspec(1, 2, width_ratios=[1, 4])
         
@@ -233,10 +234,16 @@ class MatplotlibVisualizer:
             
             # --- Plot 1: Matrix Bank Map ---
             self.ax_map.clear()
-            cmap = plt.get_cmap('hsv', mapper.num_banks)
+            cmap = plt.get_cmap('rainbow', mapper.num_banks)
             norm = mcolors.BoundaryNorm(np.arange(-0.5, mapper.num_banks + 0.5, 1), cmap.N)
             
             im = self.ax_map.imshow(bank_map, cmap=cmap, norm=norm, aspect='equal')
+            for i in range(bank_map.shape[0]):
+                for j in range(bank_map.shape[1]):
+                    val = bank_map[i, j]
+                    text_color = 'black'
+                    self.ax_map.text(j, i, str(val), ha='center', va='center', 
+                                     color=text_color, fontsize=8)
             
             # Grid lines
             for c in range(0, mapper.cols + 1, c_cols):
