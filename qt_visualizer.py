@@ -42,8 +42,8 @@ class QtVisualizer(QMainWindow):
 
         # --- Left Panel (Controls + Conflict Plot) ---
         left_splitter = QSplitter(Qt.Vertical)
-        left_splitter.setMinimumWidth(280)
-        left_splitter.setMaximumWidth(400) # Allow slightly more width for the plot
+        left_splitter.setMinimumWidth(120)
+        left_splitter.setMaximumWidth(240) # Allow slightly more width for the plot
         
         # 1. Controls (Top Left)
         control_scroll = QScrollArea()
@@ -171,6 +171,8 @@ class QtVisualizer(QMainWindow):
         self.plot_conflict = self.glw_conflict.addPlot(title="Conflict Intensity")
         self.plot_conflict.setAspectLocked(True)
         self.plot_conflict.invertY(True)
+        self.plot_conflict.hideAxis('bottom')
+        self.plot_conflict.hideAxis('left')
         
         self.img_conflict = pg.ImageItem()
         self.plot_conflict.addItem(self.img_conflict)
@@ -265,7 +267,7 @@ class QtVisualizer(QMainWindow):
                         self.text_items_map.append(text)
 
             # Grid lines
-            pen = pg.mkPen(color=(255, 255, 255, 128), width=1, style=Qt.DashLine)
+            pen = pg.mkPen(color=(0, 0, 0, 255), width=3, style=Qt.DashLine)
             for c in range(0, mapper.cols + 1, c_cols):
                 line = pg.InfiniteLine(pos=c, angle=90, pen=pen)
                 self.plot_map.addItem(line)
@@ -296,8 +298,8 @@ class QtVisualizer(QMainWindow):
             self.img_conflict.setLookupTable(lut_c)
             
             self.plot_conflict.setTitle(f'Conflict Intensity<br>Max: {max_conflict} per block')
-            self.plot_conflict.setLabel('bottom', 'Block Col')
-            self.plot_conflict.setLabel('left', 'Block Row')
+            # self.plot_conflict.setLabel('bottom', 'Block Col')
+            # self.plot_conflict.setLabel('left', 'Block Row')
 
             # Annotations
             rows_c, cols_c = conflict_map.shape
