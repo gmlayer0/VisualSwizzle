@@ -20,7 +20,9 @@ This tool is particularly useful for optimizing memory layouts (like Swizzling) 
     *   **XOR Swizzle**: Reduces column-access conflicts using XOR logic.
     *   **Cyclic Shift**: Simple row-based cyclic shifting.
     *   **SMB Swizzle**: A configurable swizzle logic based on parameters `S` (Shift), `M` (Mask Shift), and `B` (Bank Bits).
-*   **Interactive GUI**: Built with Matplotlib, offering real-time parameter tuning and visualization without restarting the script.
+*   **Interactive GUI**: 
+    *   **Matplotlib Version**: Lightweight, standard plotting library.
+    *   **PyQtGraph Version**: High-performance rendering, better suited for larger matrices or smoother interaction.
 *   **Visual Feedback**:
     *   **Bank Mapping View**: Shows which bank every element of the matrix belongs to.
     *   **Conflict Heatmap**: Displays the intensity of bank conflicts for each compute block.
@@ -29,6 +31,8 @@ This tool is particularly useful for optimizing memory layouts (like Swizzling) 
 *   Python 3.x
 *   `matplotlib`
 *   `numpy`
+*   `PyQt5` (for Qt version)
+*   `pyqtgraph` (for Qt version)
 
 ### Installation & Usage
 
@@ -38,9 +42,16 @@ This tool is particularly useful for optimizing memory layouts (like Swizzling) 
     pip install -r requirements.txt
     ```
 3.  **Run the visualizer**:
-    ```bash
-    python bank_conflict_visualizer.py
-    ```
+
+    *   **Matplotlib Version**:
+        ```bash
+        python plot_visualizer.py
+        ```
+    
+    *   **PyQtGraph Version (Recommended)**:
+        ```bash
+        python qt_visualizer.py
+        ```
 
 ### Swizzle Logic (SMB)
 The SMB Swizzle implements the following logic to calculate the swizzled address:
@@ -70,7 +81,9 @@ Where `addr` is the linear byte address, and `S`, `M`, `B` are configurable para
     *   **XOR Swizzle**：使用异或逻辑减少列访问冲突。
     *   **Cyclic Shift (循环移位)**：基于行的简单循环移位。
     *   **SMB Swizzle**：基于 `S` (位移)、`M` (掩码位移) 和 `B` (Bank 位宽) 参数的可配置 Swizzle 逻辑。
-*   **交互式 GUI**：基于 Matplotlib 构建，支持实时调整参数并查看结果，无需重启脚本。
+*   **交互式 GUI**：
+    *   **Matplotlib 版本**：轻量级，标准的绘图库。
+    *   **PyQtGraph 版本**：高性能渲染，更适合大矩阵或更流畅的交互。
 *   **可视化反馈**：
     *   **Bank 映射图**：展示矩阵中每个元素所属的 Bank ID。
     *   **冲突热力图**：展示每个运算块产生的 Bank 冲突强度。
@@ -79,6 +92,8 @@ Where `addr` is the linear byte address, and `S`, `M`, `B` are configurable para
 *   Python 3.x
 *   `matplotlib`
 *   `numpy`
+*   `PyQt5` (仅 Qt 版本需要)
+*   `pyqtgraph` (仅 Qt 版本需要)
 
 ### 安装与运行
 
@@ -88,9 +103,16 @@ Where `addr` is the linear byte address, and `S`, `M`, `B` are configurable para
     pip install -r requirements.txt
     ```
 3.  **运行可视化工具**：
-    ```bash
-    python bank_conflict_visualizer.py
-    ```
+
+    *   **Matplotlib 版本**：
+        ```bash
+        python plot_visualizer.py
+        ```
+
+    *   **PyQtGraph 版本 (推荐)**：
+        ```bash
+        python qt_visualizer.py
+        ```
 
 ### SMB Swizzle 逻辑详解
 SMB Swizzle 实现了如下逻辑来计算转换后的地址：
@@ -101,4 +123,3 @@ shifted_mask = mask << M          # 将掩码左移 M 位
 swizzled_addr = addr ^ (shifted_addr & shifted_mask) # 异或操作
 ```
 其中 `addr` 为线性字节地址，`S`, `M`, `B` 为可配置参数，通常用于打乱地址位以分散 Bank 访问。
-
