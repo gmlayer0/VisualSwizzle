@@ -1,4 +1,0 @@
-matplotlib>=3.0.0
-numpy>=1.16.0
-PyQt5>=5.15.0
-pyqtgraph>=0.12.0

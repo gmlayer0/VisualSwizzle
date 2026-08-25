@@ -1,125 +1,51 @@
-# Matrix Bank Conflict Visualizer / 矩阵 Bank 冲突可视化工具
+# VisualSwizzle
 
-[English](#english) | [中文](#chinese)
+VisualSwizzle 是一个单文件浏览器工具，用于查看 NPU SRAM Swizzle 原语及其 Bank 冲突。模型采用字节寻址，只改变 `addr(14, 5)`，保留低 5 位和每个 32 KiB 区域以上的地址位。
 
----
+## 运行
 
-<a name="english"></a>
-## English Description
+工具仅依赖 Python 3。
 
-### Introduction
-The **Matrix Bank Conflict Visualizer** is a Python-based tool designed to help developers and hardware architects visualize memory access patterns and potential bank conflicts in matrix operations. It simulates how matrix elements are mapped to memory banks and highlights conflicts when multiple elements accessed in parallel map to the same bank.
-
-This tool is particularly useful for optimizing memory layouts (like Swizzling) for hardware accelerators (e.g., GPUs, TPUs, or custom systolic arrays) where high-bandwidth memory access is critical.
-
-### Features
-*   **Configurable Matrix Dimensions**: Set Rows, Columns, and Stride.
-*   **Customizable Compute Block**: Define the size of the compute unit (`cRows` x `cCols`) accessing memory each cycle.
-*   **Multiple Addressing Schemes**:
-    *   **Linear**: Standard row-major mapping.
-    *   **XOR Swizzle**: Reduces column-access conflicts using XOR logic.
-    *   **Cyclic Shift**: Simple row-based cyclic shifting.
-    *   **SMB Swizzle**: A configurable swizzle logic based on parameters `S` (Shift), `M` (Mask Shift), and `B` (Bank Bits).
-*   **Interactive GUI**: 
-    *   **Matplotlib Version**: Lightweight, standard plotting library.
-    *   **PyQtGraph Version**: High-performance rendering, better suited for larger matrices or smoother interaction.
-*   **Visual Feedback**:
-    *   **Bank Mapping View**: Shows which bank every element of the matrix belongs to.
-    *   **Conflict Heatmap**: Displays the intensity of bank conflicts for each compute block.
-
-### Requirements
-*   Python 3.x
-*   `matplotlib`
-*   `numpy`
-*   `PyQt5` (for Qt version)
-*   `pyqtgraph` (for Qt version)
-
-### Installation & Usage
-
-1.  **Clone the repository** (or download the source code).
-2.  **Install dependencies**:
-    ```bash
-    pip install -r requirements.txt
-    ```
-3.  **Run the visualizer**:
-
-    *   **Matplotlib Version**:
-        ```bash
-        python plot_visualizer.py
-        ```
-    
-    *   **PyQtGraph Version (Recommended)**:
-        ```bash
-        python qt_visualizer.py
-        ```
-
-### Swizzle Logic (SMB)
-The SMB Swizzle implements the following logic to calculate the swizzled address:
-```python
-shifted_addr = addr >> S
-mask = (1 << B) - 1
-shifted_mask = mask << M
-swizzled_addr = addr ^ (shifted_addr & shifted_mask)
+```bash
+python visual_swizzle.py
 ```
-Where `addr` is the linear byte address, and `S`, `M`, `B` are configurable parameters.
 
----
+服务默认使用 `http://127.0.0.1:8765`。如果端口被占用，会继续尝试后续端口，并自动打开浏览器。其他常用选项如下：
 
-<a name="chinese"></a>
-## 中文说明
-
-### 简介
-**矩阵 Bank 冲突可视化工具 (Matrix Bank Conflict Visualizer)** 是一个基于 Python 的工具，旨在帮助开发者和硬件架构师可视化矩阵运算中的访存模式及潜在的 Bank 冲突。它模拟了矩阵元素如何映射到存储 Bank，并高亮显示当多个并行访问的元素映射到同一个 Bank 时的冲突情况。
-
-该工具非常适合用于优化硬件加速器（如 GPU、TPU 或自定义脉动阵列）的存储布局（例如设计 Swizzling 方案），因为在这些场景中，高带宽访存至关重要。
-
-### 主要功能
-*   **可配置矩阵尺寸**：支持自定义行数 (Rows)、列数 (Cols) 和 跨度 (Stride)。
-*   **自定义运算块**：定义每个周期并行访问内存的运算单元大小 (`cRows` x `cCols`)。
-*   **多种地址映射方案**：
-    *   **Linear (线性)**：标准的行优先映射。
-    *   **XOR Swizzle**：使用异或逻辑减少列访问冲突。
-    *   **Cyclic Shift (循环移位)**：基于行的简单循环移位。
-    *   **SMB Swizzle**：基于 `S` (位移)、`M` (掩码位移) 和 `B` (Bank 位宽) 参数的可配置 Swizzle 逻辑。
-*   **交互式 GUI**：
-    *   **Matplotlib 版本**：轻量级，标准的绘图库。
-    *   **PyQtGraph 版本**：高性能渲染，更适合大矩阵或更流畅的交互。
-*   **可视化反馈**：
-    *   **Bank 映射图**：展示矩阵中每个元素所属的 Bank ID。
-    *   **冲突热力图**：展示每个运算块产生的 Bank 冲突强度。
-
-### 环境要求
-*   Python 3.x
-*   `matplotlib`
-*   `numpy`
-*   `PyQt5` (仅 Qt 版本需要)
-*   `pyqtgraph` (仅 Qt 版本需要)
-
-### 安装与运行
-
-1.  **获取代码**：克隆仓库或下载源代码。
-2.  **安装依赖**：
-    ```bash
-    pip install -r requirements.txt
-    ```
-3.  **运行可视化工具**：
-
-    *   **Matplotlib 版本**：
-        ```bash
-        python plot_visualizer.py
-        ```
-
-    *   **PyQtGraph 版本 (推荐)**：
-        ```bash
-        python qt_visualizer.py
-        ```
-
-### SMB Swizzle 逻辑详解
-SMB Swizzle 实现了如下逻辑来计算转换后的地址：
-```python
-shifted_addr = addr >> S          # 地址右移 S 位
-mask = (1 << B) - 1               # 创建 B 位宽的掩码
-shifted_mask = mask << M          # 将掩码左移 M 位
-swizzled_addr = addr ^ (shifted_addr & shifted_mask) # 异或操作
+```bash
+python visual_swizzle.py --host 0.0.0.0 --port 8765 --no-browser
+python visual_swizzle.py --self-test
 ```
-其中 `addr` 为线性字节地址，`S`, `M`, `B` 为可配置参数，通常用于打乱地址位以分散 Bank 访问。
+
+## 模型
+
+- 输入地址和行跨度均以字节为单位。
+- 一条 SRAM 请求对应一个 32B 字。Bank 冲突按请求统计，不按元素统计。
+- 对于 4B、2B 和 1B 元素，每拍访问 8 x 32B。
+- 对于 0.5B 元素，每拍访问 8 x 64B。
+- 当前拍视图和映射图的悬浮详情会显示每条请求覆盖的元素范围。
+- `maxMask` 固定为 8，与硬件配置一致。
+
+默认布局包含 32 个 Bank，行跨度为 256B，参数为 `M=7, B=1, S=3`。每个 8 x 32B 块均无冲突；任意水平连续四块都会恰好覆盖全部 32 个 Bank。该配置可简化为 `addr[7] ^= addr[10]`，只改变一个地址位，且地址始终留在原来的 256B 对齐窗口内。
+
+“搜索最优 M/B/S”会穷举所有非劣、可逆且能影响 Bank 映射的配置，并加入一个标准的 `B=0` 恒等映射。搜索首先降低每拍最坏 Bank 峰值，然后提高连续四块覆盖率并减少总冲突。性能相同时，优先选择更小的对齐重排窗口、更少的 XOR 位和更小的移位。
+
+实现等价于以下硬件原语：
+
+```scala
+val localAddr = addr(14, 5)
+val shiftedAddr = localAddr >> S(3, 0)
+val lowMask = ((1.U(8.W) << B(3, 0)) - 1.U)(7, 0)
+val mask = (lowMask.pad(10) << (M(3, 0) - 5.U))(9, 0)
+Cat(addr(addr.getWidth - 1, 15), localAddr ^ (shiftedAddr & mask), addr(4, 0))
+```
+
+对于整数形式的字节地址，等价表达式为：
+
+```text
+local = (addr >> 5) & 0x3FF
+mask = ((((1 << B) - 1) & 0xFF) << ((M - 5) & 0xF)) & 0x3FF
+outByte = (addr & ~0x7FE0) | ((local ^ ((local >> S) & mask)) << 5)
+```
+
+该表达式只替换字节地址的 `[14:5]`；字节内偏移 `[4:0]` 和区域地址 `[W-1:15]` 保持不变。
